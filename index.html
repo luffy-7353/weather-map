@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <!-- Primary Meta Tags -->
+    <title>Route Weather - Plan Road Trips with Weather Forecasts</title>
+    <meta name="title" content="Route Weather - Plan Road Trips with Weather Forecasts">
+    <meta name="description"
+        content="Plan your road trip efficiently. Get turn-by-turn directions combined with accurate weather forecasts for every point along your route. Avoid storms and drive safely.">
+    <meta name="keywords"
+        content="route weather, road trip planner, weather forcasts, driving directions, weather along route">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://your-domain.com/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://your-domain.com/">
+    <meta property="og:title" content="Route Weather - Plan Road Trips with Weather Forecasts">
+    <meta property="og:description"
+        content="Plan your road trip efficiently. Get turn-by-turn directions combined with accurate weather forecasts for every point along your route.">
+    <meta property="og:image" content="https://your-domain.com/social-preview.jpg">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://your-domain.com/">
+    <meta property="twitter:title" content="Route Weather - Plan Road Trips with Weather Forecasts">
+    <meta property="twitter:description"
+        content="Plan your road trip efficiently. Get turn-by-turn directions combined with accurate weather forecasts for every point along your route.">
+    <meta property="twitter:image" content="https://your-domain.com/social-preview.jpg">
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+        crossorigin="anonymous"></script>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🌤️</span>
+                <h1>Route Weather</h1>
+            </div>
+            <p class="tagline">Weather forecasts along your journey</p>
+
+            <!-- Unit Toggle -->
+            <div class="unit-toggle">
+                <span class="unit-label">Units:</span>
+                <button id="unit-toggle-btn" class="toggle-btn" title="Toggle units">
+                    <span class="toggle-option active" data-unit="metric">°C / km</span>
+                    <span class="toggle-option" data-unit="imperial">°F / mi</span>
+                    <span class="toggle-slider"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile Panel Toggle -->
+        <button id="mobile-panel-toggle" class="mobile-panel-toggle">
+            <span>📋</span>
+        </button>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Panel -->
+            <aside id="search-panel" class="search-panel">
+                <div class="panel-glass">
+                    <h2>Plan Your Route</h2>
+
+                    <!-- Origin Input -->
+                    <div class="input-group">
+                        <label for="origin">
+                            <span class="input-icon">📍</span>
+                            Starting Point
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="origin" placeholder="Enter city or address..." autocomplete="off">
+                            <button id="use-location-btn" class="location-btn" title="Use my location">
+                                <span>📍</span>
+                            </button>
+                            <div id="origin-suggestions" class="suggestions-dropdown hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Waypoints Container -->
+                    <div id="waypoints-container" class="waypoints-container"></div>
+
+                    <!-- Add Stop Button -->
+                    <button id="add-stop-btn" class="add-stop-btn">
+                        <span>+</span> Add Stop
+                    </button>
+
+                    <!-- Destination Input -->
+                    <div class="input-group">
+                        <label for="destination">
+                            <span class="input-icon">🎯</span>
+                            Destination
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="destination" placeholder="Enter city or address..."
+                                autocomplete="off">
+                            <div id="destination-suggestions" class="suggestions-dropdown hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Departure Time -->
+                    <div class="input-group">
+                        <label for="departure-time">
+                            <span class="input-icon">🕐</span>
+                            Departure Time
+                        </label>
+                        <div class="time-selector">
+                            <button id="depart-now-btn" class="time-btn active">Now</button>
+                            <input type="datetime-local" id="departure-time" class="datetime-input">
+                        </div>
+                    </div>
+
+                    <button id="get-route" class="btn-primary">
+                        <span>Get Route & Weather</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+
+                    <div id="route-info" class="route-info hidden">
+                        <div class="info-card">
+                            <span class="info-icon">📏</span>
+                            <div>
+                                <span class="info-label">Distance</span>
+                                <span id="distance" class="info-value">--</span>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <span class="info-icon">⏱️</span>
+                            <div>
+                                <span class="info-label">Duration</span>
+                                <span id="duration" class="info-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weather Along Route -->
+                <div id="weather-panel" class="weather-panel hidden">
+                    <h3>Weather Along Route</h3>
+                    <div id="weather-cards" class="weather-cards">
+                        <!-- Weather cards inserted by JS -->
+                    </div>
+                </div>
+
+                <!-- Turn-by-Turn Directions -->
+                <div id="directions-panel" class="directions-panel hidden">
+                    <h3>Turn-by-Turn Directions</h3>
+                    <div id="directions-list" class="directions-list">
+                        <!-- Directions inserted by JS -->
+                    </div>
+                </div>
+
+                <!-- AdSense Sidebar Unit (300x250) -->
+                <div class="ad-container sidebar-ad">
+                    <span class="ad-label">Advertisement</span>
+                    <div class="ad-placeholder">
+                        <ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px"
+                            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1234567890"></ins>
+                        <!-- Script to initialize the ad - usually placed at end of body or handled globally, 
+                             but here to show intent. In production, (adsbygoogle = window.adsbygoogle || []).push({}); would trigger it. -->
+                        <div class="mock-ad-content">
+                            <span>Google Ad</span>
+                            <small>300 x 250</small>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Map Container -->
+            <div class="map-container">
+                <div id="map"></div>
+
+                <!-- Map Controls -->
+                <div class="map-controls">
+                    <button id="recenter-btn" class="map-control-btn hidden" title="Re-center on my location">
+                        <span>◎</span>
+                    </button>
+                </div>
+
+                <!-- Floating Top Map Banner Ad -->
+                <div class="map-ad-banner">
+                    <span class="ad-label-small">Advertisement</span>
+                    <div class="ad-placeholder-banner">
+                        <ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px"
+                            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0987654321"></ins>
+                        <div class="mock-ad-content-banner">
+                            <span>Top Banner Ad</span>
+                            <small>728 x 90</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <span>Loading route & weather...</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- App JS -->
+    <script src="app.js"></script>
+</body>
+
+</html>
